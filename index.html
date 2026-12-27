@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydroelectric City Explorer</title>
+  <style>
+    :root {
+      --bg: #e0f2fe;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --sun: #facc15;
+      --border: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+    }
+
+    .sound-btn {
+      background: var(--sun);
+      color: var(--ink);
+      border: 2.5px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .sound-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 6px 0 var(--border);
+      padding: 22px;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 10px 0 6px;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.96rem;
+    }
+
+    .control-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      background: var(--sun);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ec4899;
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .svg-wrap {
+      margin-top: 16px;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f0f9ff;
+    }
+
+    .svg-wrap.night {
+      background: #0b1120;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .stats-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: #fef9c3;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: #e0f2fe; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spinning {
+      transform-origin: 410px 185px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes flow {
+      from { stroke-dashoffset: 40; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .water-stream {
+      stroke-dasharray: 12 8;
+      animation: flow 0.6s linear infinite;
+    }
+
+    .takeaway {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #e0f2fe;
+      border-left: 5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    window.addEventListener("error", (e) => {
+      document.body.prepend(Object.assign(document.createElement("pre"), {
+        textContent: "JS ERROR: " + e.message + " (line " + e.lineno + ")",
+        style: "background:#fee2e2;color:#991b1b;padding:12px;border:2px solid #991b1b;font-size:14px;width:100%;"
+      }));
+    });
+  </script>
+
+  <div class="page">
+    <div class="topbar">
+      <span class="badge">Interactive Explorable</span>
+      <button class="sound-btn" id="soundBtn">Sound OFF</button>
+    </div>
+
+    <!-- HERO -->
+    <div class="card">
+      <span class="badge">Chapter 1 · The Idea</span>
+      <h1>How Falling Water Lights Up an Entire City</h1>
+      <p>
+        Hydroelectric dams don't invent electricity out of nowhere. They borrow energy from <strong>gravity</strong>:
+        stored water drops down a steep tunnel, spins a giant turbine, and pushes electricity through wires all the way to homes at night.
+      </p>
+      <div class="presets">
+        <button class="preset-btn" onclick="setScenario(0, 30)">Total Blackout (0%)</button>
+        <button class="preset-btn" onclick="setScenario(30, 50)">Quiet Evening (30%)</button>
+        <button class="preset-btn" onclick="setScenario(65, 70)">Busy Town (65%)</button>
+        <button class="preset-btn" onclick="setScenario(100, 100)">Full City Power (100%)</button>
+      </div>
+    </div>
+
+    <!-- DAM & TURBINE -->
+    <div class="card">
+      <span class="badge">Chapter 2 · The Dam & Turbine</span>
+      <h2>More Water + Higher Drop = More Push</h2>
+      <p>
+        Drag both sliders to release water through the dam's tunnel (penstock). Notice how both <strong>water flow</strong> and <strong>dam height</strong> multiply together to create power.
+      </p>
+
+      <div class="control-box">
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Water Flow (Release Gate)</span>
+            <span class="pill" id="flowPill">50 m³/s</span>
+          </div>
+          <input type="range" id="flowSlider" min="0" max="100" value="50" />
+          <div class="slider-labels">
+            <span>0% (Closed gate)</span>
+            <span>50% (Steady river)</span>
+            <span>100% (Full floodgate!)</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Dam Height (Reservoir Head)</span>
+            <span class="pill" id="heightPill">60 m</span>
+          </div>
+          <input type="range" id="heightSlider" min="20" max="100" value="60" />
+          <div class="slider-labels">
+            <span>20 m (Low dam)</span>
+            <span>60 m (Standard)</span>
+            <span>100 m (Mega dam!)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="760" height="270" fill="#e0f2fe" />
+          <rect id="reservoirWater" x="0" y="95" width="230" height="175" fill="#38bdf8" />
+          <text x="18" y="135" font-size="14" font-weight="800" fill="#0f172a">RESERVOIR</text>
+          <text id="waterLabel" x="18" y="155" font-size="12" font-weight="700" fill="#0c4a6e">Height: 60 m</text>
+
+          <polygon points="210,30 270,30 330,270 210,270" fill="#94a3b8" stroke="#0f172a" stroke-width="3" />
+
+          <path d="M 210 175 L 365 185" stroke="#0f172a" stroke-width="28" stroke-linecap="round" />
+          <path d="M 210 175 L 365 185" stroke="#e2e8f0" stroke-width="20" stroke-linecap="round" />
+          <path id="waterStream" class="water-stream" d="M 210 175 L 365 185" stroke="#0284c7" stroke-width="14" stroke-linecap="round" />
+
+          <circle cx="410" cy="185" r="46" fill="#cbd5e1" stroke="#0f172a" stroke-width="3" />
+          <g id="turbine" class="spinning">
+            <rect x="403" y="143" width="14" height="84" rx="7" fill="#0284c7" stroke="#0f172a" stroke-width="2.5" />
+            <rect x="368" y="178" width="84" height="14" rx="7" fill="#0284c7" stroke="#0f172a" stroke-width="2.5" />
+            <circle cx="410" cy="185" r="12" fill="#facc15" stroke="#0f172a" stroke-width="2.5" />
+          </g>
+
+          <line x1="456" y1="185" x2="505" y2="185" stroke="#0f172a" stroke-width="8" />
+          <rect x="505" y="145" width="110" height="80" rx="14" fill="#fef08a" stroke="#0f172a" stroke-width="3" />
+          <text x="560" y="175" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">GENERATOR</text>
+          <text id="genOutputText" x="560" y="198" text-anchor="middle" font-size="16" font-weight="900" fill="#0369a1">26.5 MW</text>
+
+          <path d="M 615 185 Q 675 185 730 140" fill="none" stroke="#0f172a" stroke-width="4" />
+          <circle id="sparkDot" cx="615" cy="185" r="7" fill="#facc15" stroke="#0f172a" stroke-width="2" />
+
+          <rect x="365" y="232" width="395" height="38" fill="#38bdf8" />
+          <text x="510" y="256" font-size="12" font-weight="800" fill="#0c4a6e">Water exits back into the river</text>
+        </svg>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Power Generated</div>
+          <div class="stat-value" id="mwValue">0 MW</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Homes Powered</div>
+          <div class="stat-value" id="homesValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">City Status</div>
+          <div class="stat-value" id="statusValue" style="font-size:1.15rem;">Blackout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NIGHT CITY -->
+    <div class="card">
+      <span class="badge">Chapter 3 · The City at Night</span>
+      <h2>Watch the Lights Come On</h2>
+      <p>
+        Every megawatt (MW) of hydroelectricity powers roughly <strong>100 homes</strong> in our mini city.
+        Drag the sliders above and watch how many buildings light up!
+      </p>
+
+      <div class="svg-wrap night">
+        <svg id="citySvg" viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="760" height="280" fill="#0b1120" />
+          <circle cx="670" cy="52" r="24" fill="#fef08a" opacity="0.9" />
+          <circle cx="680" cy="46" r="22" fill="#0b1120" />
+          <circle cx="90" cy="45" r="2" fill="#e2e8f0" />
+          <circle cx="190" cy="30" r="1.5" fill="#e2e8f0" />
+          <circle cx="310" cy="55" r="2" fill="#e2e8f0" />
+          <circle cx="440" cy="35" r="1.8" fill="#e2e8f0" />
+          <circle cx="560" cy="60" r="2" fill="#e2e8f0" />
+          <rect x="0" y="245" width="760" height="35" fill="#020617" />
+          <g id="cityBuildings"></g>
+        </svg>
+      </div>
+
+      <div class="takeaway" id="takeawayBox">
+        <strong>Formula behind the scenes:</strong> Power ≈ water flow × dam height × gravity × efficiency.
+        With your current settings, you're lighting up <strong id="takeawayHomes">0</strong> homes!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const flowSlider = document.getElementById("flowSlider");
+    const heightSlider = document.getElementById("heightSlider");
+    const flowPill = document.getElementById("flowPill");
+    const heightPill = document.getElementById("heightPill");
+    const waterLabel = document.getElementById("waterLabel");
+    const reservoirWater = document.getElementById("reservoirWater");
+    const waterStream = document.getElementById("waterStream");
+    const turbine = document.getElementById("turbine");
+    const genOutputText = document.getElementById("genOutputText");
+    const mwValue = document.getElementById("mwValue");
+    const homesValue = document.getElementById("homesValue");
+    const statusValue = document.getElementById("statusValue");
+    const takeawayHomes = document.getElementById("takeawayHomes");
+    const cityBuildings = document.getElementById("cityBuildings");
+    const soundBtn = document.getElementById("soundBtn");
+
+    let audioCtx = null;
+    let osc = null;
+    let gainNode = null;
+    let soundOn = false;
+
+    soundBtn.addEventListener("click", () => {
+      if (!soundOn) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        osc = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 90;
+        gainNode.gain.value = 0.04;
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        soundOn = true;
+        soundBtn.textContent = "Sound ON";
+      } else {
+        if (audioCtx) audioCtx.close();
+        audioCtx = null;
+        osc = null;
+        gainNode = null;
+        soundOn = false;
+        soundBtn.textContent = "Sound OFF";
+      }
+      update();
+    });
+
+    const buildingDefs = [
+      { x: 35,  w: 65, h: 120, cols: 3, rows: 5 },
+      { x: 112, w: 80, h: 165, cols: 3, rows: 7 },
+      { x: 204, w: 58, h: 100, cols: 2, rows: 4 },
+      { x: 274, w: 92, h: 190, cols: 4, rows: 8 },
+      { x: 378, w: 72, h: 140, cols: 3, rows: 6 },
+      { x: 462, w: 95, h: 175, cols: 4, rows: 7 },
+      { x: 569, w: 68, h: 115, cols: 3, rows: 5 },
+      { x: 649, w: 76, h: 150, cols: 3, rows: 6 }
+    ];
+
+    const windowEls = [];
+
+    buildingDefs.forEach(b => {
+      const yTop = 245 - b.h;
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", b.x);
+      rect.setAttribute("y", yTop);
+      rect.setAttribute("width", b.w);
+      rect.setAttribute("height", b.h);
+      rect.setAttribute("rx", 4);
+      rect.setAttribute("fill", "#1e293b");
+      rect.setAttribute("stroke", "#020617");
+      rect.setAttribute("stroke-width", "2");
+      cityBuildings.appendChild(rect);
+
+      const padX = 10;
+      const padY = 12;
+      const gapX = (b.w - padX * 2) / b.cols;
+      const gapY = (b.h - padY * 2) / b.rows;
+
+      for (let r = 0; r < b.rows; r++) {
+        for (let c = 0; c < b.cols; c++) {
+          const wEl = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          wEl.setAttribute("x", b.x + padX + c * gapX + 2);
+          wEl.setAttribute("y", yTop + padY + r * gapY + 2);
+          wEl.setAttribute("width", Math.max(8, gapX - 6));
+          wEl.setAttribute("height", Math.max(9, gapY - 6));
+          wEl.setAttribute("rx", 2);
+          wEl.setAttribute("fill", "#0f172a");
+          cityBuildings.appendChild(wEl);
+          windowEls.push(wEl);
+        }
+      }
+    });
+
+    windowEls.sort((a, b) => {
+      const ax = Number(a.getAttribute("x"));
+      const bx = Number(b.getAttribute("x"));
+      const ay = Number(a.getAttribute("y"));
+      const by = Number(b.getAttribute("y"));
+      return ((ax * 31 + ay * 17) % 97) - ((bx * 31 + by * 17) % 97);
+    });
+
+    function setScenario(flow, height) {
+      flowSlider.value = flow;
+      heightSlider.value = height;
+      update();
+    }
+
+    function update() {
+      const flow = Number(flowSlider.value);
+      const height = Number(heightSlider.value);
+
+      flowPill.textContent = `${flow} m³/s`;
+      heightPill.textContent = `${height} m`;
+      waterLabel.textContent = `Height: ${height} m`;
+
+      const mw = (1000 * 9.81 * flow * height * 0.9) / 1_000_000;
+      const maxMw = (1000 * 9.81 * 100 * 100 * 0.9) / 1_000_000;
+      const ratio = Math.min(mw / maxMw, 1);
+
+      const homes = Math.round(mw * 100);
+
+      genOutputText.textContent = `${mw.toFixed(1)} MW`;
+      mwValue.textContent = `${mw.toFixed(1)} MW`;
+      homesValue.textContent = homes.toLocaleString();
+      takeawayHomes.textContent = homes.toLocaleString();
+
+      if (mw === 0) statusValue.textContent = "Total Blackout";
+      else if (ratio < 0.25) statusValue.textContent = "Dim Neighborhood";
+      else if (ratio < 0.6) statusValue.textContent = "Half-Lit Town";
+      else if (ratio < 0.9) statusValue.textContent = "Bright City";
+      else statusValue.textContent = "Full Glow!";
+
+      const waterTop = 165 - ((height - 20) / 80) * 115;
+      reservoirWater.setAttribute("y", waterTop);
+      reservoirWater.setAttribute("height", 270 - waterTop);
+
+      waterStream.style.opacity = flow === 0 ? 0.05 : 1;
+      waterStream.style.animationDuration = flow === 0 ? "0s" : `${Math.max(0.18, 1.3 - flow / 90)}s`;
+
+      if (mw <= 0.1) {
+        turbine.style.animationPlayState = "paused";
+      } else {
+        turbine.style.animationPlayState = "running";
+        const spinSec = Math.max(0.22, 2.2 - ratio * 1.9);
+        turbine.style.animationDuration = `${spinSec}s`;
+      }
+
+      const litCount = Math.round(ratio * windowEls.length);
+      windowEls.forEach((el, idx) => {
+        if (idx < litCount) {
+          el.setAttribute("fill", idx % 5 === 0 ? "#fde047" : "#facc15");
+        } else {
+          el.setAttribute("fill", "#0f172a");
+        }
+      });
+
+      if (soundOn && osc && gainNode) {
+        osc.frequency.value = 65 + ratio * 190;
+        gainNode.gain.value = mw === 0 ? 0 : 0.02 + ratio * 0.05;
+      }
+    }
+
+    flowSlider.addEventListener("input", update);
+    heightSlider.addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>
